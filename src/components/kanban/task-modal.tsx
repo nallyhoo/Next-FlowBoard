@@ -79,7 +79,7 @@ export function TaskModal({ children, task, columnId }: TaskModalProps) {
 
   const isEditMode = task !== undefined;
   
-  const taskColumnId = isEditMode ? Object.keys(tasksInColumn).find(colId => tasksInColumn[colId].includes(task.id)) : columnId;
+  const taskColumnId = isEditMode ? Object.keys(tasksInColumn).find(colId => (tasksInColumn[colId] || []).includes(task.id)) : columnId;
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -202,10 +202,10 @@ export function TaskModal({ children, task, columnId }: TaskModalProps) {
                     </TabsList>
                 </DialogHeader>
 
-                <TabsContent value="details" className="flex-1 overflow-hidden">
-                    <ScrollArea className="h-full pr-6">
+                <TabsContent value="details" className="flex-1 flex flex-col overflow-hidden">
+                    <ScrollArea className="flex-1 pr-6">
                         <Form {...form}>
-                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                        <form id="task-edit-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
                             <FormField control={form.control} name="title" render={({ field }) => (
                                 <FormItem>
                                 <FormLabel>Title</FormLabel>
@@ -264,30 +264,30 @@ export function TaskModal({ children, task, columnId }: TaskModalProps) {
                                     </Select>
                                 </FormItem>
                             </div>
-                            <DialogFooter className="pt-4 !mt-8">
-                                <AlertDialog>
-                                    <AlertDialogTrigger asChild>
-                                        <Button type="button" variant="outline" className="mr-auto border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive"><Trash className="mr-2 h-4 w-4" />Delete</Button>
-                                    </AlertDialogTrigger>
-                                    <AlertDialogContent>
-                                        <AlertDialogHeader>
-                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                        <AlertDialogDescription>
-                                            This action cannot be undone. This will permanently delete the task.
-                                        </AlertDialogDescription>
-                                        </AlertDialogHeader>
-                                        <AlertDialogFooter>
-                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                        <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
-                                        </AlertDialogFooter>
-                                    </AlertDialogContent>
-                                </AlertDialog>
-                                <DialogClose asChild><Button type="button" variant="secondary">Cancel</Button></DialogClose>
-                                <Button type="submit">Save Changes</Button>
-                            </DialogFooter>
                         </form>
                         </Form>
                     </ScrollArea>
+                    <DialogFooter className="pt-4 border-t">
+                        <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <Button type="button" variant="outline" className="mr-auto border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive"><Trash className="mr-2 h-4 w-4" />Delete</Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This action cannot be undone. This will permanently delete the task.
+                                </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
+                        <DialogClose asChild><Button type="button" variant="secondary">Cancel</Button></DialogClose>
+                        <Button type="submit" form="task-edit-form">Save Changes</Button>
+                    </DialogFooter>
                 </TabsContent>
 
                 <TabsContent value="comments" className="flex flex-col h-full overflow-hidden">
