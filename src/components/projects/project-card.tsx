@@ -28,7 +28,7 @@ export function ProjectCard({ project }: { project: Project }) {
             <div className="flex justify-between items-start">
                 <CardTitle className="text-lg">{project.name}</CardTitle>
                 <ProjectModal project={project}>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 -mt-2 -mr-2" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 -mt-2 -mr-2" onClick={(e) => { e.preventDefault(); }}>
                         <MoreVertical className="h-4 w-4"/>
                         <span className="sr-only">Project options</span>
                     </Button>
