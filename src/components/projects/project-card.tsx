@@ -10,6 +10,7 @@ import { format, formatDistanceToNow } from 'date-fns';
 import { ProjectModal } from "./project-modal";
 import { Button } from "../ui/button";
 import Link from "next/link";
+import React from "react";
 
 const statusColors: { [key in Project['status']]: string } = {
     'On Track': 'bg-green-500/20 text-green-700 border-green-500/30 dark:bg-green-500/10 dark:text-green-400 dark:border-green-500/20',
@@ -22,39 +23,39 @@ export function ProjectCard({ project }: { project: Project }) {
   const isOverdue = new Date(project.deadline) < new Date() && project.status !== 'Completed';
 
   return (
-    <Link href={`/dashboard/projects/${project.id}`} className="flex">
-        <Card className="flex flex-col hover:shadow-lg transition-shadow w-full">
-        <CardHeader>
-            <div className="flex justify-between items-start">
-                <CardTitle className="text-lg">{project.name}</CardTitle>
-                <ProjectModal project={project}>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 -mt-2 -mr-2" onClick={(e) => { e.preventDefault(); }}>
-                        <MoreVertical className="h-4 w-4"/>
-                        <span className="sr-only">Project options</span>
-                    </Button>
-                </ProjectModal>
-            </div>
-            <CardDescription className="line-clamp-2 h-10">{project.description}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex-grow">
-            <div className="flex items-center text-sm text-muted-foreground">
-            <CalendarIcon className="mr-2 h-4 w-4 flex-shrink-0" />
-            <time dateTime={project.deadline}>
-                {format(new Date(project.deadline), 'MMM d, yyyy')}
-            </time>
-            {isOverdue && <span className="ml-2 text-destructive text-xs">({formatDistanceToNow(new Date(project.deadline))} ago)</span>}
-            </div>
-        </CardContent>
-        <CardFooter className="flex flex-col items-start gap-4">
-            <div className="w-full">
-                <div className="flex justify-between items-center mb-1 text-xs">
-                    <Badge variant="outline" className={cn("font-normal", statusColors[project.status])}>{project.status}</Badge>
-                    <span className="font-medium text-muted-foreground">{project.progress}%</span>
+    <Card className="flex flex-col hover:shadow-lg transition-shadow w-full relative">
+        <div className="absolute top-2 right-2 z-10">
+            <ProjectModal project={project}>
+                <Button variant="ghost" size="icon" className="h-8 w-8">
+                    <MoreVertical className="h-4 w-4"/>
+                    <span className="sr-only">Project options</span>
+                </Button>
+            </ProjectModal>
+        </div>
+        <Link href={`/dashboard/projects/${project.id}`} className="flex flex-col flex-grow">
+            <CardHeader>
+                <CardTitle className="text-lg pr-8">{project.name}</CardTitle>
+                <CardDescription className="line-clamp-2 h-10">{project.description}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex-grow">
+                <div className="flex items-center text-sm text-muted-foreground">
+                <CalendarIcon className="mr-2 h-4 w-4 flex-shrink-0" />
+                <time dateTime={project.deadline}>
+                    {format(new Date(project.deadline), 'MMM d, yyyy')}
+                </time>
+                {isOverdue && <span className="ml-2 text-destructive text-xs">({formatDistanceToNow(new Date(project.deadline))} ago)</span>}
                 </div>
-                <Progress value={project.progress} aria-label={`${project.progress}% complete`} />
-            </div>
-        </CardFooter>
-        </Card>
-    </Link>
+            </CardContent>
+            <CardFooter className="flex flex-col items-start gap-4">
+                <div className="w-full">
+                    <div className="flex justify-between items-center mb-1 text-xs">
+                        <Badge variant="outline" className={cn("font-normal", statusColors[project.status])}>{project.status}</Badge>
+                        <span className="font-medium text-muted-foreground">{project.progress}%</span>
+                    </div>
+                    <Progress value={project.progress} aria-label={`${project.progress}% complete`} />
+                </div>
+            </CardFooter>
+        </Link>
+    </Card>
   );
 }
