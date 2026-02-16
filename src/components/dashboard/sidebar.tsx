@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -18,7 +19,7 @@ const menuItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/dashboard/projects', label: 'Projects', icon: FolderKanban },
   { href: '#', label: 'Tasks', icon: ListTodo },
-  { href: '#', label: 'Analytics', icon: BarChart },
+  { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart },
   { href: '#', label: 'Profile', icon: User },
 ];
 
