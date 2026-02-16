@@ -20,7 +20,7 @@ const menuItems = [
   { href: '/dashboard/projects', label: 'Projects', icon: FolderKanban },
   { href: '#', label: 'Tasks', icon: ListTodo },
   { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart },
-  { href: '#', label: 'Profile', icon: User },
+  { href: '/dashboard/profile', label: 'Profile', icon: User },
 ];
 
 export function DashboardSidebar() {

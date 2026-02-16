@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -14,7 +14,14 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 export function DashboardHeader() {
   const { user } = useAuth();
 
-  const getInitials = (email: string) => {
+  const getInitials = (name?: string, email?: string) => {
+    if (name) {
+        const nameParts = name.split(' ');
+        if (nameParts.length > 1) {
+            return `${nameParts[0][0]}${nameParts[nameParts.length - 1][0]}`.toUpperCase();
+        }
+        return name.substring(0, 2).toUpperCase();
+    }
     return email ? email.charAt(0).toUpperCase() : "?";
   };
 
@@ -27,8 +34,9 @@ export function DashboardHeader() {
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="relative h-9 w-9 rounded-full">
               <Avatar className="h-9 w-9">
+                <AvatarImage src={user.avatar} alt={user.name} />
                 <AvatarFallback className="bg-primary text-primary-foreground">
-                  {getInitials(user.email)}
+                  {getInitials(user.name, user.email)}
                 </AvatarFallback>
               </Avatar>
             </Button>
@@ -36,7 +44,7 @@ export function DashboardHeader() {
           <DropdownMenuContent className="w-56" align="end" forceMount>
             <DropdownMenuLabel className="font-normal">
               <div className="flex flex-col space-y-1">
-                <p className="text-sm font-medium leading-none">Signed in as</p>
+                <p className="text-sm font-medium leading-none">{user.name}</p>
                 <p className="truncate text-xs leading-none text-muted-foreground">
                   {user.email}
                 </p>
