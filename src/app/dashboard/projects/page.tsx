@@ -1,7 +1,7 @@
 "use client";
 
 import { ProjectCard } from "@/components/projects/project-card";
-import { useProjects, ProjectProvider } from "@/hooks/use-project-store";
+import { useProjects } from "@/hooks/use-project-store";
 import { AddProjectButton } from "@/components/projects/add-project-button";
 
 function ProjectsGrid() {
@@ -33,19 +33,17 @@ function ProjectsGrid() {
 
 export default function ProjectsPage() {
   return (
-    <ProjectProvider>
-      <main className="flex-1 overflow-y-auto p-4 lg:p-6">
-        <div className="flex items-center justify-between mb-6">
-            <h1 className="text-2xl font-bold">Projects</h1>
-            <div className="hidden md:block">
-              <AddProjectButton />
-            </div>
-        </div>
-        <ProjectsGrid />
-         <div className="md:hidden fixed bottom-4 right-4">
+    <main className="flex-1 overflow-y-auto p-4 lg:p-6">
+      <div className="flex items-center justify-between mb-6">
+          <h1 className="text-2xl font-bold">Projects</h1>
+          <div className="hidden md:block">
             <AddProjectButton />
-        </div>
-      </main>
-    </ProjectProvider>
+          </div>
+      </div>
+      <ProjectsGrid />
+       <div className="md:hidden fixed bottom-4 right-4">
+          <AddProjectButton />
+      </div>
+    </main>
   );
 }
