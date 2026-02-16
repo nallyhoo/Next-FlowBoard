@@ -11,6 +11,8 @@ export type Task = {
   id: string;
   title: string;
   description: string;
+  priority?: 'Low' | 'Medium' | 'High' | 'Urgent';
+  dueDate?: string; // ISO date string
 };
 
 export type Column = {

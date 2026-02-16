@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -26,23 +26,31 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useBoard } from "@/hooks/use-board-store";
 import type { Task } from "@/lib/types";
-import { Trash, Sparkles } from "lucide-react";
+import { CalendarIcon, Trash, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { aiTaskDescriptionAssistant } from "@/ai/flows/ai-task-description-assistant-flow";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { cn } from "@/lib/utils";
+import { format } from "date-fns";
+import { Calendar } from "../ui/calendar";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 
 const formSchema = z.object({
   title: z.string().min(1, { message: "Title is required." }),
   description: z.string().optional(),
+  priority: z.enum(['Low', 'Medium', 'High', 'Urgent']).optional(),
+  dueDate: z.date().optional(),
 });
 
 type TaskModalProps = {
   children: ReactNode;
   task?: Task;
-  columnId: string;
+  columnId?: string;
 };
 
 export function TaskModal({ children, task, columnId }: TaskModalProps) {
-  const { addTask, updateTask, deleteTask } = useBoard();
+  const actions = useBoard(s => s.actions);
+  const tasksInColumn = useBoard(s => s.tasksInColumn);
   const [open, setOpen] = useState(false);
   const [isAiLoading, setIsAiLoading] = useState(false);
   const { toast } = useToast();
@@ -54,8 +62,22 @@ export function TaskModal({ children, task, columnId }: TaskModalProps) {
     defaultValues: {
       title: task?.title || "",
       description: task?.description || "",
+      priority: task?.priority || 'Medium',
+      dueDate: task?.dueDate ? new Date(task.dueDate) : undefined,
     },
   });
+  
+   useEffect(() => {
+    if (open) {
+      form.reset({
+        title: task?.title || "",
+        description: task?.description || "",
+        priority: task?.priority || 'Medium',
+        dueDate: task?.dueDate ? new Date(task.dueDate) : undefined,
+      });
+    }
+  }, [open, task, form]);
+
 
   const handleAiGenerate = async () => {
     const title = form.getValues("title");
@@ -84,29 +106,37 @@ export function TaskModal({ children, task, columnId }: TaskModalProps) {
   };
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
-    if (isEditMode) {
-      updateTask(task.id, values.title, values.description || "");
+    const taskData = {
+        ...values,
+        dueDate: values.dueDate?.toISOString(),
+    };
+
+    if (isEditMode && task) {
+      actions.updateTask(task.id, taskData);
       toast({ title: "Task updated" });
-    } else {
-      addTask(columnId, values.title, values.description || "");
+    } else if (columnId) {
+      actions.addTask(columnId, values.title, values.description || "", values.priority, values.dueDate?.toISOString());
       toast({ title: "Task created" });
     }
-    form.reset({ title: "", description: "" });
+    
     setOpen(false);
   };
   
   const handleDelete = () => {
-    if (isEditMode) {
-      deleteTask(task.id, columnId);
-      toast({ title: "Task deleted" });
-      setOpen(false);
+    if (isEditMode && task) {
+      const taskColumnId = Object.keys(tasksInColumn).find(colId => tasksInColumn[colId].includes(task.id));
+        if (taskColumnId) {
+            actions.deleteTask(task.id, taskColumnId);
+            toast({ title: "Task deleted", variant: "destructive" });
+            setOpen(false);
+        }
     }
   };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
           <DialogTitle>{isEditMode ? "Edit Task" : "Add Task"}</DialogTitle>
         </DialogHeader>
@@ -137,10 +167,10 @@ export function TaskModal({ children, task, columnId }: TaskModalProps) {
                       variant="ghost"
                       size="sm"
                       onClick={handleAiGenerate}
-                      disabled={isAiLoading}
-                      className="gap-2 text-accent-foreground hover:text-accent-foreground -mr-2"
+                      disabled={isAiLoading || !form.getValues('title')}
+                      className="gap-2 text-primary hover:text-primary -mr-2"
                     >
-                      <Sparkles className="h-4 w-4 text-accent"/>
+                      <Sparkles className="h-4 w-4"/>
                       {isAiLoading ? "Generating..." : "AI Assistant"}
                     </Button>
                   </FormLabel>
@@ -155,9 +185,72 @@ export function TaskModal({ children, task, columnId }: TaskModalProps) {
                 </FormItem>
               )}
             />
-            <DialogFooter>
+            <div className="grid grid-cols-2 gap-4">
+               <FormField
+                    control={form.control}
+                    name="priority"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Priority</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select priority" />
+                                </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                    <SelectItem value="Low">Low</SelectItem>
+                                    <SelectItem value="Medium">Medium</SelectItem>
+                                    <SelectItem value="High">High</SelectItem>
+                                    <SelectItem value="Urgent">Urgent</SelectItem>
+                                </SelectContent>
+                            </Select>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                 <FormField
+                control={form.control}
+                name="dueDate"
+                render={({ field }) => (
+                    <FormItem className="flex flex-col">
+                    <FormLabel>Due Date</FormLabel>
+                    <Popover>
+                        <PopoverTrigger asChild>
+                        <FormControl>
+                            <Button
+                            variant={"outline"}
+                            className={cn(
+                                "pl-3 text-left font-normal",
+                                !field.value && "text-muted-foreground"
+                            )}
+                            >
+                            {field.value ? (
+                                format(field.value, "PPP")
+                            ) : (
+                                <span>Pick a date</span>
+                            )}
+                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            </Button>
+                        </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                            mode="single"
+                            selected={field.value}
+                            onSelect={field.onChange}
+                            initialFocus
+                        />
+                        </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+            </div>
+            <DialogFooter className="pt-4">
               {isEditMode && (
-                <Button type="button" variant="destructive" onClick={handleDelete} className="mr-auto">
+                <Button type="button" variant="outline" onClick={handleDelete} className="mr-auto border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive">
                   <Trash className="mr-2 h-4 w-4" />
                   Delete
                 </Button>
