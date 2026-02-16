@@ -182,7 +182,7 @@ export function TaskModal({ children, task, columnId }: TaskModalProps) {
                     <TabsList>
                         <TabsTrigger value="details">Details</TabsTrigger>
                         <TabsTrigger value="comments">
-                            <MessageSquare className="h-4 w-4 mr-2" /> Comments <Badge className="ml-2 h-5 w-5 justify-center p-0">{task.comments.length}</Badge>
+                            <MessageSquare className="h-4 w-4 mr-2" /> Comments <Badge className="ml-2 h-5 w-5 justify-center p-0">{(task.comments || []).length}</Badge>
                         </TabsTrigger>
                         <TabsTrigger value="activity">
                              <ActivityIcon className="h-4 w-4 mr-2" /> Activity
@@ -265,7 +265,7 @@ export function TaskModal({ children, task, columnId }: TaskModalProps) {
                 <TabsContent value="comments" className="flex flex-col h-full overflow-hidden">
                     <ScrollArea className="flex-1 -mx-6 px-6">
                         <div className="space-y-4 pr-6">
-                            {task.comments.length > 0 ? task.comments.map(comment => (
+                            {(task.comments || []).length > 0 ? (task.comments || []).map(comment => (
                                 <div key={comment.id} className="flex items-start gap-3 group">
                                     <Avatar className="h-8 w-8"><AvatarFallback>{comment.authorEmail.charAt(0).toUpperCase()}</AvatarFallback></Avatar>
                                     <div className="flex-1">
@@ -292,7 +292,7 @@ export function TaskModal({ children, task, columnId }: TaskModalProps) {
                 <TabsContent value="activity" className="flex-1 overflow-hidden">
                     <ScrollArea className="h-full pr-6">
                         <ul className="space-y-4">
-                            {[...task.activity].reverse().map((act: Activity) => (
+                            {[...(task.activity || [])].reverse().map((act: Activity) => (
                                 <li key={act.id} className="flex items-center gap-3">
                                     <ActivityIcon className="h-4 w-4 text-muted-foreground" />
                                     <div className="flex-1 text-sm">
