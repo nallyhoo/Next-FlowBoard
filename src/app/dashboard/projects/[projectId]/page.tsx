@@ -3,14 +3,15 @@
 import { Board } from '@/components/kanban/board';
 import { BoardProvider } from '@/hooks/use-board-store';
 import { useProjects } from '@/hooks/use-project-store';
-import { notFound, useRouter } from 'next/navigation';
+import { notFound, useRouter, useParams } from 'next/navigation';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Search, Filter, ArrowLeft } from 'lucide-react';
 import React from 'react';
 import { Button } from '@/components/ui/button';
 
-export default function ProjectBoardPage({ params }: { params: { projectId: string } }) {
+export default function ProjectBoardPage() {
+  const params = useParams<{ projectId: string }>();
   const { projects } = useProjects();
   const project = projects[params.projectId];
   const router = useRouter();
@@ -23,7 +24,7 @@ export default function ProjectBoardPage({ params }: { params: { projectId: stri
   }
 
   return (
-    <BoardProvider projectId={project.id}>
+    <BoardProvider projectId={params.projectId}>
       <div className="flex flex-col h-[calc(100vh-4rem)]">
         <header className="flex-shrink-0 p-4 lg:px-6 lg:py-3 border-b bg-card">
           <div className="flex items-center justify-between gap-4">
