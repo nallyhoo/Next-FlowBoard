@@ -1,14 +1,9 @@
+
 "use client"
 
 import { Bar, BarChart } from 'recharts';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ChartContainer, ChartTooltipContent, ChartTooltip } from '@/components/ui/chart';
-
-const chartData = [
-  { status: 'To Do', tasks: 32 },
-  { status: 'In Progress', tasks: 19 },
-  { status: 'Done', tasks: 54 },
-];
 
 const chartConfig = {
     tasks: {
@@ -18,15 +13,16 @@ const chartConfig = {
 };
 
 
-export function TasksByStatusChart() {
+export function TasksByStatusChart({ data }: { data: { status: string, tasks: number }[] }) {
   return (
     <Card>
       <CardHeader>
         <CardTitle>Tasks by Status</CardTitle>
+        <CardDescription>Current distribution of tasks across all projects.</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig} className="h-64 w-full">
-            <BarChart accessibilityLayer data={chartData} margin={{ top: 20 }}>
+            <BarChart accessibilityLayer data={data} margin={{ top: 20 }}>
                 <defs>
                   <linearGradient id="fillTasks" x1="0" y1="0" x2="0" y2="1">
                     <stop

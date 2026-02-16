@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { Column as ColumnType } from "@/lib/types";
@@ -46,7 +47,7 @@ export function Column({ column, searchQuery, priorityFilter }: { column: Column
               {provided.placeholder}
               {filteredTasks.length === 0 && !snapshot.isDraggingOver && (
                 <div className="flex-1 rounded-lg border-2 border-dashed border-muted-foreground/20 flex items-center justify-center text-sm text-muted-foreground min-h-24">
-                    <p>No tasks found</p>
+                    <p>{searchQuery || priorityFilter !== 'all' ? 'No matching tasks' : 'No tasks in this column'}</p>
                 </div>
               )}
             </CardContent>

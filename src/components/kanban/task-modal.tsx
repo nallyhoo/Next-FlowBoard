@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, type ReactNode, useEffect } from "react";
@@ -13,6 +14,17 @@ import {
   DialogTrigger,
   DialogClose,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -110,7 +122,7 @@ export function TaskModal({ children, task, columnId }: TaskModalProps) {
         toast({
             variant: 'destructive',
             title: 'AI Assistant Error',
-            description: 'Could not generate description.',
+            description: 'Could not generate description. Please try again.',
         });
     } finally {
         setIsAiLoading(false);
@@ -253,7 +265,23 @@ export function TaskModal({ children, task, columnId }: TaskModalProps) {
                                 </FormItem>
                             </div>
                             <DialogFooter className="pt-4 !mt-8">
-                                <Button type="button" variant="outline" onClick={handleDelete} className="mr-auto border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive"><Trash className="mr-2 h-4 w-4" />Delete</Button>
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <Button type="button" variant="outline" className="mr-auto border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive"><Trash className="mr-2 h-4 w-4" />Delete</Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            This action cannot be undone. This will permanently delete the task.
+                                        </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
                                 <DialogClose asChild><Button type="button" variant="secondary">Cancel</Button></DialogClose>
                                 <Button type="submit">Save Changes</Button>
                             </DialogFooter>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { ProjectCard } from "@/components/projects/project-card";
@@ -33,7 +34,7 @@ function ProjectsGrid() {
 
 export default function ProjectsPage() {
   return (
-    <main className="flex-1 overflow-y-auto p-4 lg:p-6">
+    <div className="animate-in fade-in duration-300">
       <div className="flex items-center justify-between mb-6">
           <h1 className="text-2xl font-bold">Projects</h1>
           <div className="hidden md:block">
@@ -44,6 +45,6 @@ export default function ProjectsPage() {
        <div className="md:hidden fixed bottom-4 right-4">
           <AddProjectButton />
       </div>
-    </main>
+    </div>
   );
 }

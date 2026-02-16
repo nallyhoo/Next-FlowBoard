@@ -1,14 +1,21 @@
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FolderKanban, ListTodo, ListChecks, CalendarClock } from 'lucide-react';
 
-const stats = [
-    { title: "Total Projects", value: "12", icon: FolderKanban },
-    { title: "Total Tasks", value: "86", icon: ListTodo },
-    { title: "Completed Tasks", value: "54", icon: ListChecks },
-    { title: "Overdue Tasks", value: "5", icon: CalendarClock },
-];
+type StatsCardsProps = {
+    totalProjects: number;
+    totalTasks: number;
+    completedTasks: number;
+    overdueTasks: number;
+};
 
-export function StatsCards() {
+export function StatsCards({ totalProjects, totalTasks, completedTasks, overdueTasks }: StatsCardsProps) {
+    const stats = [
+        { title: "Total Projects", value: totalProjects.toString(), icon: FolderKanban },
+        { title: "Total Tasks", value: totalTasks.toString(), icon: ListTodo },
+        { title: "Completed Tasks", value: completedTasks.toString(), icon: ListChecks },
+        { title: "Overdue Tasks", value: overdueTasks.toString(), icon: CalendarClock },
+    ];
     return (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {stats.map((stat) => (

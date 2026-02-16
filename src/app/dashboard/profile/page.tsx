@@ -85,7 +85,7 @@ export default function ProfilePage() {
     }
 
     return (
-        <main className="flex-1 overflow-y-auto p-4 lg:p-6">
+        <div className="animate-in fade-in duration-300">
             <h1 className="text-2xl font-bold mb-6">Profile</h1>
             <div className="grid gap-6 max-w-3xl mx-auto">
                 <Card>
@@ -210,6 +210,6 @@ export default function ProfilePage() {
                     </CardContent>
                 </Card>
             </div>
-        </main>
+        </div>
     );
 }

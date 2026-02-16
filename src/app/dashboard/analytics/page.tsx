@@ -5,12 +5,15 @@ import { useState, useEffect } from 'react';
 import { useProjects } from '@/hooks/use-project-store';
 import { initialBoardState } from '@/lib/data';
 import type { Task, BoardState } from '@/lib/types';
+import Link from 'next/link';
 
 import { AnalyticsCard } from '@/components/analytics/analytics-card';
 import { TasksByStatusPieChart } from '@/components/analytics/tasks-by-status-pie-chart';
 import { TasksByPriorityBarChart } from '@/components/analytics/tasks-by-priority-bar-chart';
 import { CompletionDonutChart } from '@/components/analytics/completion-donut-chart';
-import { Percent, ListTodo, ListChecks, PieChart, BarChart } from 'lucide-react';
+import { Percent, ListTodo, ListChecks } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
 
 type PersistedState = {
   state: BoardState;
@@ -30,6 +33,24 @@ type AggregatedStats = {
 const STATUS_CHART_COLORS = ["hsl(var(--chart-1))", "hsl(var(--chart-2))", "hsl(var(--chart-3))", "hsl(var(--chart-4))", "hsl(var(--chart-5))"];
 const COMPLETION_CHART_COLORS = ["hsl(var(--chart-2))", "hsl(var(--chart-1))"];
 
+function AnalyticsSkeleton() {
+    return (
+        <div className="animate-pulse">
+            <h1 className="text-2xl font-bold mb-6"><Skeleton className="h-8 w-32" /></h1>
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+                <Skeleton className="h-28" />
+                <Skeleton className="h-28" />
+                <Skeleton className="h-28" />
+                <Skeleton className="h-28" />
+            </div>
+            <div className="grid gap-6 mt-6 md:grid-cols-2">
+                <Skeleton className="h-80" />
+                <Skeleton className="h-80" />
+            </div>
+        </div>
+    );
+}
+
 export default function AnalyticsPage() {
     const { projectOrder } = useProjects();
     const [stats, setStats] = useState<AggregatedStats | null>(null);
@@ -47,11 +68,12 @@ export default function AnalyticsPage() {
         projectOrder.forEach(projectId => {
             try {
                 const rawData = localStorage.getItem(`flowboard-board-${projectId}`);
-                const boardData = rawData ? (JSON.parse(rawData) as PersistedState).state : initialBoardState;
+                const parsedData = rawData ? JSON.parse(rawData) : null;
+                const boardData = parsedData ? (parsedData as PersistedState).state : initialBoardState;
                 
-                allTasksList.push(...Object.values(boardData.tasks));
-                allColumns = boardData.columns;
-                columnOrder = boardData.columnOrder;
+                allTasksList.push(...Object.values(boardData.tasks || {}));
+                allColumns = boardData.columns || {};
+                columnOrder = boardData.columnOrder || [];
 
                 for (const colId in boardData.tasksInColumn) {
                     if (!tasksInAllColumns[colId]) {
@@ -108,11 +130,7 @@ export default function AnalyticsPage() {
     }, [projectOrder]);
 
     if (loading) {
-        return (
-          <div className="flex h-full w-full items-center justify-center">
-            <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-          </div>
-        );
+        return <AnalyticsSkeleton />;
     }
     
     if (!stats || stats.totalTasks === 0) {
@@ -121,15 +139,18 @@ export default function AnalyticsPage() {
                 <h3 className="text-xl font-bold tracking-tight text-foreground">
                     No data to display
                 </h3>
-                <p className="text-sm text-muted-foreground">
-                    Create some projects and tasks to see your analytics.
+                <p className="text-sm text-muted-foreground mb-4">
+                    Create some tasks in your projects to see your analytics.
                 </p>
+                 <Button asChild>
+                    <Link href="/dashboard/projects">Go to Projects</Link>
+                </Button>
             </div>
         );
     }
 
     return (
-        <main className="flex-1 overflow-y-auto p-4 lg:p-6">
+        <div className="animate-in fade-in duration-300">
             <h1 className="text-2xl font-bold mb-6">Analytics</h1>
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
                 <AnalyticsCard title="Productivity" value={`${stats.productivity}%`} icon={Percent} description="Completed tasks vs. total tasks" />
@@ -141,7 +162,7 @@ export default function AnalyticsPage() {
                 <TasksByStatusPieChart data={stats.tasksByStatus} />
                 <TasksByPriorityBarChart data={stats.tasksByPriority} />
             </div>
-        </main>
+        </div>
     );
 }
 
