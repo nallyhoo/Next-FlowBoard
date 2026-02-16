@@ -203,7 +203,7 @@ export function TaskModal({ children, task, columnId }: TaskModalProps) {
                 </DialogHeader>
 
                 <TabsContent value="details" className="flex-1 flex flex-col overflow-hidden">
-                    <ScrollArea className="flex-grow pr-6">
+                    <div className="flex-1 overflow-y-auto pr-4">
                         <Form {...form}>
                         <form id="task-edit-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
                             <FormField control={form.control} name="title" render={({ field }) => (
@@ -266,7 +266,7 @@ export function TaskModal({ children, task, columnId }: TaskModalProps) {
                             </div>
                         </form>
                         </Form>
-                    </ScrollArea>
+                    </div>
                     <DialogFooter className="pt-4 border-t flex-shrink-0">
                         <AlertDialog>
                             <AlertDialogTrigger asChild>
