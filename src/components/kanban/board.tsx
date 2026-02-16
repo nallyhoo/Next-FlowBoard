@@ -2,11 +2,13 @@
 import { useBoard } from "@/hooks/use-board-store";
 import { Column } from "./column";
 import { DragDropContext, OnDragEndResponder } from "@hello-pangea/dnd";
+import { useAuth } from "@/hooks/use-auth";
 
 export function Board({ searchQuery, priorityFilter }: { searchQuery: string; priorityFilter: string }) {
   const columnOrder = useBoard(s => s.columnOrder);
   const columns = useBoard(s => s.columns);
   const moveTask = useBoard(s => s.actions.moveTask);
+  const { user } = useAuth();
 
   const onDragEnd: OnDragEndResponder = (result) => {
     const { destination, source, draggableId } = result;
@@ -22,7 +24,7 @@ export function Board({ searchQuery, priorityFilter }: { searchQuery: string; pr
       return;
     }
 
-    moveTask(draggableId, source, destination);
+    moveTask(draggableId, source, destination, user?.email || 'Someone');
   };
 
   return (

@@ -7,12 +7,27 @@ export type Project = {
   progress: number; // 0-100
 };
 
+export type Comment = {
+  id: string;
+  content: string;
+  authorEmail: string;
+  createdAt: string; // ISO date string
+};
+
+export type Activity = {
+  id: string;
+  text: string;
+  createdAt: string; // ISO date string
+};
+
 export type Task = {
   id: string;
   title: string;
   description: string;
   priority?: 'Low' | 'Medium' | 'High' | 'Urgent';
   dueDate?: string; // ISO date string
+  comments: Comment[];
+  activity: Activity[];
 };
 
 export type Column = {
